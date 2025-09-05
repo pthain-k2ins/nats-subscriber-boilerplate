@@ -1,0 +1,101 @@
+name: Build and Deploy
+on:
+  # push:
+  #   branches:
+  #     - main
+  workflow_dispatch:
+
+env:
+  serviceName: foo-sub-service
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    outputs:
+      projectVersion: ${{ steps.get-version.outputs.PROJECT_VERSION }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/checkout@v4
+      - name: Docker Login
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GHCR_TOKEN }}
+      - name: Install Dependencies
+        run: |
+          npm install --omit=dev
+      - name: Set Git and Version Variable
+        run: |
+          echo "PROJECT_VERSION=$(cat ./package.json | jq .version | sed 's/\"//g')" >> $GITHUB_OUTPUT
+        id: get-version
+      - name: Build and push Docker images
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          tags: ghcr.io/k2-cyber-insurance/${{ env.serviceName }}:${{ steps.get-version.outputs.PROJECT_VERSION }}
+          file: ./Dockerfile
+          push: true
+
+  deployToTest:
+    runs-on: ubuntu-latest
+    needs: docker
+    environment: test
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        name: git checkout
+        id: git-checkout
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.DEVCLUSTER_ACCESSKEYID }}
+          aws-secret-access-key: ${{ secrets.DEVCLUSTER_SECRETACCESSKEY }}
+          aws-region: us-east-1
+
+      - name: Update kubeconfig
+        run: aws eks update-kubeconfig --region us-east-1 --name k2-cyber-dev
+
+      - name: Helm Install
+        id: helm-upgrade
+        run: |
+          helm upgrade --install test-${{ env.serviceName }} ./helm/ -f ./helm/values.yaml \
+          --set namespace=test \
+          --set image=ghcr.io/k2-cyber-insurance/${{ env.serviceName }}:${{ needs.docker.outputs.projectVersion }} \
+          --set domain=api-test.k2cyber.co \
+          --wait
+
+  # deployToProd:
+  #   runs-on: ubuntu-latest
+  #   needs: [docker, deployToTest]
+  #   environment: prod
+  #   permissions:
+  #     id-token: write
+  #     contents: read
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #       name: git checkout
+  #       id: git-checkout
+
+  #     - name: Configure AWS Credentials
+  #       uses: aws-actions/configure-aws-credentials@v4
+  #       with:
+  #         aws-access-key-id: ${{ secrets.PRODCLUSTER_ACCESSKEYID }}
+  #         aws-secret-access-key: ${{ secrets.PRODCLUSTER_SECRETACCESSKEY }}
+  #         aws-region: us-east-1
+
+  #     - name: Update kubeconfig
+  #       run: aws eks update-kubeconfig --region us-east-1 --name k2-cyber-prod
+
+  #     - name: Helm Install
+  #       id: helm-upgrade-east
+  #       run: |
+  #         helm upgrade --install prod-${{ env.serviceName }} ./helm/ -f ./helm/values.yaml \
+  #         --set namespace=prod \
+  #         --set image=ghcr.io/k2-cyber-insurance/${{ env.serviceName }}:${{ needs.docker.outputs.projectVersion }} \
+  #         --set domain=api.k2cyber.co \
+  #         --wait

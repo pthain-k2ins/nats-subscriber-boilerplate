@@ -1,0 +1,7 @@
+---
+description:
+globs:
+alwaysApply: true
+---
+
+Always ensure to adhere to the tsconfig file, and for this project that includes checking your work to see that verbatim module syntax is adhered to. e.g. when importing a type fomr another module, the 'type' keyword should be appended.

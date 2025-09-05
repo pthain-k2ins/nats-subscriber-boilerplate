@@ -1,0 +1,36 @@
+{
+  "name": "foo-sub-service",
+  "version": "0.0.7",
+  "description": "TypeScript Express API for Quotes",
+  "main": "src/index.ts",
+  "type": "module",
+  "scripts": {
+    "start": "node -r dotenv/config src/index.ts",
+    "dev": "nodemon --exec \"npm run precommit:fix && node -r dotenv/config src/index.ts\"",
+    "precommit": "npm run lint && npm run type-check && npm run test",
+    "precommit:fix": "npm run lint:fix && npm run pretty && npm run type-check && npm run test",
+    "lint": "eslint src/**/*.ts",
+    "lint:fix": "eslint src/**/*.ts --fix",
+    "pretty": "prettier --write \"./**/*.{js,jsx,mjs,cjs,ts,tsx,json}\" --log-level warn",
+    "type-check": "tsc --noEmit",
+    "test": "node --test-reporter=dot --test \"./src/**/*.test.ts\""
+  },
+  "dependencies": {
+    "dotenv": "^16.5.0",
+    "nats": "^2.29.3",
+    "typescript": "^5.6.3",
+    "winston": "^3.17.0",
+    "zod": "^4.0.14"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.25.0",
+    "@types/node": "^24.0.10",
+    "eslint": "^9.19.0",
+    "nodemon": "^3.1.10",
+    "prettier": "^3.4.2",
+    "typescript-eslint": "^8.34.0"
+  },
+  "engines": {
+    "node": "^24.6.0"
+  }
+}

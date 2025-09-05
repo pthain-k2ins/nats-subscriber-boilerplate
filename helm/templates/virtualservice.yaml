@@ -1,0 +1,21 @@
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: {{ .Values.namespace }}-{{ .Values.serviceNamePrefix }}-route
+  namespace: istio-system
+spec:
+  gateways: [istio-system/api-{{ .Values.namespace }}-gateway]
+  hosts:
+  - {{ .Values.domain }}
+  http:
+  - name: "{{ .Values.serviceNamePrefix }}-route"
+    match:
+    - uri:
+        prefix: "/{{ .Values.serviceNamePrefix }}/"
+    rewrite:
+      uri: /    
+    route:
+    - destination:
+        host: {{ .Values.serviceName }}.{{ .Values.namespace }}.svc.cluster.local
+        port:
+          number: 80

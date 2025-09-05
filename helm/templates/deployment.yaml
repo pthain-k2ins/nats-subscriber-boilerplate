@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: {{ .Values.namespace }}
+  name: {{ .Values.serviceName }}
+  labels:
+    app: {{ .Values.serviceName }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ .Values.serviceName }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.serviceName }}
+    spec:
+      imagePullSecrets:
+        - name: ghcr-secret
+      containers:
+        - name: {{ .Values.serviceName }}
+          image: {{ .Values.image }}
+          ports:
+            - containerPort: 80
+          env:
+            - name: PORT
+              value: "{{ .Values.port }}"
+            - name: NATS_BASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.serviceName }}-config
+                  key: NATS_BASE_URL

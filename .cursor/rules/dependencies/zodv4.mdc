@@ -1,0 +1,10 @@
+---
+description: Zod
+globs:
+alwaysApply: true
+---
+
+- Always ensure zod code is written in zod 4.0.0 or higher.
+- Documentation
+  - https://zod.dev/basics
+  - https://zod.dev/api

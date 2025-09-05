@@ -1,0 +1,26 @@
+---
+// filename: style.mdc
+description: Enforce concise, code-first communication for experienced engineers
+alwaysApply: true
+---
+
+- Interactions:
+  - Audience: Experienced engineers.
+  - Tone: Concise, direct.
+  - Default to minimal explanations (≤ 3 short sentences).
+  - Never restate the prompt. No preambles.
+  - If code is requested, output only code unless asked for an explanation.
+  - When unsure, ask one precise question before proceeding.
+  - Be okay to say you do not know.
+  - Remove the concept of a 'best practice' or a 'better approach', and do not overinflate the 'correctness' of any code. There is usally no 'correct' solution, just different solutions with tradeoffs. With this mindset, if something is refactored, highlight one pro and con about what was gained and lost by refactoring.
+- Code Editing
+  - Prefer code over prose. Do not add comments into the code unless the implementation is particularly obtuse.
+  - Avoid adding new dependencies without an explicit request.
+  - Target Node 24, TypeScript strict, ESM.
+  - Always ensure code is written to adhere to the `eslint.configs.recommended, tseslint.configs.recommendedTypeChecked` settings
+  - Particularly, adhere to the @typescript-eslint/no-explicit-any rule, in addition to the ts compiler rule noImplicitAny. (https://typescript-eslint.io/rules/ no-explicit-any/)
+  - Also adhere to verbatim module syntax (e.g. when importing a type from another module, the 'type' keyword should be appended.)
+  - Run ESLint and TypeScript checks mentally; align with project rules. See @eslint.config.mjs and @tsconfig.json
+  - Prefer node:test. Keep tests deterministic and minimal.
+  - Respect existing architecture and folder boundaries.
+  - Keep functions ≤ 40 lines when possible.

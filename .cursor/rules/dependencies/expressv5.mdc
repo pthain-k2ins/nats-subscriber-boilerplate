@@ -1,0 +1,9 @@
+---
+description: Express
+globs:
+alwaysApply: true
+---
+
+- Always ensure express code is written using v5 or higher.
+- Updates to express request/response objects are found at @src/types/express.d.ts
+- Docs at https://expressjs.com/en/5x/api.html

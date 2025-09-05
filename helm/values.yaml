@@ -1,0 +1,6 @@
+namespace: test
+serviceNamePrefix: foo-sub
+serviceName: foo-sub-service
+image: ghcr.io/k2-insurance/foo-sub-service:0.0.1
+domain: api-test.k2cyber.co
+port: 80

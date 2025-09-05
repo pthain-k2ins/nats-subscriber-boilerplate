@@ -1,0 +1,7 @@
+---
+description:
+globs:
+alwaysApply: true
+---
+
+Always ensure code is written to adhere to the `eslint.configs.recommended, tseslint.configs.recommendedTypeChecked` settings, and particularly follows the @typescript-eslint/no-explicit-any rule, in addition to the ts compiler rule noImplicitAny. (https://typescript-eslint.io/rules/no-explicit-any/)
